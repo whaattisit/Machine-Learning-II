@@ -11,7 +11,7 @@ A batch prediction pipeline that works like a real-world ML system. A fine-tuned
 | src/config.py | paths and settings (DB path, model dir, interval, batch size) |
 | src/db.py | creates tables, inserts rows |
 | src/init_db.py | creates predictions.db and loads the held-out test reviews into input_data |
-| src/predict.py | **batch prediction script** |
+| src/predict.py | batch prediction script |
 | src/add_data.py | simulates new data arriving (appends more reviews to input_data) |
 | src/scheduler.py | runs predict.py automatically every N minutes (Python schedule) |
 | crontab.example | the same thing with cron |
@@ -19,16 +19,16 @@ A batch prediction pipeline that works like a real-world ML system. A fine-tuned
 ## Model
 
 - Encoder: distilbert-base-uncased (fine-tuned, all layers trainable)
-- Classification layer on the [CLS] token: Dropout → Linear(768, 256) → ReLU → Dropout → Linear(256, 5)
+- Classification layer on the CLS token: Dropout -> Linear(768, 256) -> ReLU -> Dropout -> Linear(256, 5)
 - Labels: rating 1..5 → classes 0..4; the pipeline maps predictions back to ratings 1..5
 - Training: Hugging Face Trainer, 3 epochs, evaluated on the validation set every epoch, best epoch picked by weighted F1
 - Test: 1000 reviews held out from training. Only these go into the database, so the pipeline predicts on data the model has never seen.
 
 ## Database (SQLite, predictions.db)
 
-**input_data**: id + one column per feature (pageurl, title, review_text, review_color, user_verified, review_date, review_useful_count, configuration_text, declaration_text). The target Rating is not stored.
+input_data: id + one column per feature (pageurl, title, review_text, review_color, user_verified, review_date, review_useful_count, configuration_text, declaration_text). The target Rating is not stored.
 
-**predictions**: id (same as input_data.id), prediction (rating 1–5), prediction_timestamp (UTC, ISO-8601)
+predictions: id (same as input_data.id), prediction (rating 1–5), prediction_timestamp (UTC, ISO-8601)
 
 ## How to run
 
