@@ -1,0 +1,8 @@
+# trained model is ~270 MB (GitHub limit is 100 MB per file) - retrain with the notebook or use Git LFS
+model/
+results/
+logs/
+*.db
+__pycache__/
+.ipynb_checkpoints/
+.venv/
